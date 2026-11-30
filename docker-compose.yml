@@ -1,6 +1,6 @@
 services:
   top2000:
-    image: ghcr.io/mwarnaar/top2000:2024
+    image: ghcr.io/mwarnaar/top2000:2025
     build:
       context: ./server
     restart: unless-stopped
