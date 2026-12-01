@@ -3,13 +3,14 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="theme-color" content="#ffffff">
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212">
         <meta name="description" content="Raad het nummer uit de Top 2000.">
         <title>Top 2000 quiz</title>
         <link rel="icon" href="public/favicon.svg" sizes="any" type="image/svg+xml">
         <style>
         :root {
-            color-scheme: light;
+            color-scheme: light dark;
             --bg: #ffffff;
             --fg: #161616;
             --muted: #5b5b5b;
@@ -18,6 +19,18 @@
             --focus: #0b5fff;
             --correct: #137a33;
             --incorrect: #b3261e;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121212;
+                --fg: #f1f1f1;
+                --muted: #b5b5b5;
+                --border: #8a8a8a;
+                --card-border: #d0d0d0;
+                --focus: #7ab0ff;
+                --correct: #4cc26b;
+                --incorrect: #ff6b61;
+            }
         }
         *,
         *::before,
