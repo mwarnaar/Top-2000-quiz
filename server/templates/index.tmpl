@@ -1,175 +1,409 @@
 <!DOCTYPE html>
 <html lang="nl">
     <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#ffffff">
+        <meta name="description" content="Raad het nummer uit de Top 2000.">
         <title>Top 2000 quiz</title>
         <link rel="icon" href="public/favicon.svg" sizes="any" type="image/svg+xml">
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style>
+        :root {
+            color-scheme: light;
+            --bg: #ffffff;
+            --fg: #161616;
+            --muted: #5b5b5b;
+            --border: #767676;
+            --card-border: #222222;
+            --focus: #0b5fff;
+            --correct: #137a33;
+            --incorrect: #b3261e;
+        }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+        html {
+            background: var(--bg);
+            -webkit-text-size-adjust: 100%;
+        }
+        body {
+            margin: 0;
+            padding: 0.75rem 1rem 1.5rem;
+            padding:
+                max(0.75rem, env(safe-area-inset-top))
+                max(1rem, env(safe-area-inset-right))
+                calc(1.5rem + env(safe-area-inset-bottom))
+                max(1rem, env(safe-area-inset-left));
+            background: var(--bg);
+            color: var(--fg);
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            line-height: 1.4;
+        }
+        .logo {
+            display: block;
+            width: auto;
+            height: clamp(48px, 15vw, 71px);
+            margin: 0 auto 0.5rem;
+        }
+        h1 {
+            margin: 0.25rem 0;
+            font-size: clamp(1.5rem, 6vw, 2rem);
+            text-align: center;
+        }
+        .subtitle {
+            margin: 0 0 1rem;
+            color: var(--muted);
+            font-weight: 600;
+            text-align: center;
+        }
         .action-items {
-            min-width: 125px;
-            text-align: center;
+            width: 100%;
+            max-width: 24rem;
             margin: 0 auto;
-            width: 30%;
         }
-        label {
-            width: 4rem;
-            display: inline-block;
-            text-align: right;
-            padding-right: .2rem;
+        form {
+            margin: 0;
         }
-        @media (width <= 992px) {
-            .action-items {
-                width: 70%;
-            }
+        .field {
+            margin-bottom: 0.8rem;
         }
-
-        th {
-            text-align: left;
+        .field label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
         }
-        #track-details {
-            text-align: center;
-            width: 70%;
-            margin: 0 auto;
-            padding: 1rem;
-            border: 3px solid;
+        input,
+        button {
+            font: inherit;
+            font-size: 16px;
+            touch-action: manipulation;
         }
-        #track-details.correct {
-            border-color: green;
+        input {
+            width: 100%;
+            min-height: 44px;
+            padding: 0.7rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            background: var(--bg);
+            color: var(--fg);
         }
-        #track-details.incorrect {
-            border-color: #b60000;
+        input[type="search"]::-webkit-search-cancel-button,
+        input[type="search"]::-webkit-search-decoration {
+            -webkit-appearance: none;
+            appearance: none;
         }
-        .inner-details {
-            text-align: left;
-            padding: 0.8rem 1rem;
-            font-weight: bolder;
+        .input-row {
+            position: relative;
+            display: flex;
+            align-items: center;
         }
-        .hidden {
+        .input-row input[type="search"],
+        .input-row input[type="text"] {
+            padding-right: 2.75rem;
+        }
+        .clear-btn {
+            position: absolute;
+            right: 0.35rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2.25rem;
+            height: 2.25rem;
+            min-height: 2.25rem;
+            margin: 0;
+            padding: 0;
+            border: none;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 1.35rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .clear-btn:hover {
+            color: var(--fg);
+        }
+        .clear-btn[hidden] {
             display: none;
         }
         .action-item {
             width: 100%;
-            margin-bottom: .8rem;
-            padding: .3rem .2rem;
+            min-height: 48px;
+            margin-bottom: 0.8rem;
+            padding: 0.5rem 1rem;
+        }
+        .next {
+            margin-top: 1rem;
+        }
+        :focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 2px;
+        }
+        #track-details {
+            width: 100%;
+            max-width: 34rem;
+            margin: 1.25rem auto 0;
+            padding: 1rem;
+            border: 3px solid var(--card-border);
+            border-radius: 0.75rem;
+            text-align: center;
+        }
+        #track-details.correct {
+            border-color: var(--correct);
+        }
+        #track-details.incorrect {
+            border-color: var(--incorrect);
+        }
+        #result {
+            margin: 0.25rem 0 0.75rem;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        #result.correct {
+            color: var(--correct);
+        }
+        #result.incorrect {
+            color: var(--incorrect);
+        }
+        #track-details table {
+            width: 100%;
+            margin: 0 auto;
+            border-collapse: collapse;
+            table-layout: fixed;
+            text-align: left;
+        }
+        #track-details th {
+            width: 6rem;
+            padding: 0.25rem 0.5rem 0.25rem 0;
+            color: var(--muted);
+            font-weight: 600;
+            vertical-align: top;
+        }
+        #track-details td {
+            padding: 0.25rem 0;
+            overflow-wrap: anywhere;
+            vertical-align: top;
+        }
+        .cover-link {
+            display: inline-block;
+            margin-top: 0.75rem;
+        }
+        .cover {
+            display: block;
+            width: min(250px, 100%);
+            height: auto;
+            border-radius: 0.5rem;
+            margin: 0 auto;
+        }
+        .hidden {
+            display: none;
+        }
+        @media (min-width: 600px) {
+            .action-items {
+                max-width: 28rem;
+            }
+            .field {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+            }
+            .field label {
+                flex: 0 0 4.5rem;
+                margin: 0;
+                text-align: right;
+            }
+            .field .input-row {
+                flex: 1 1 auto;
+            }
+            .field input {
+                flex: 1 1 auto;
+            }
         }
         </style>
     </head>
 
     <body>
-        <img src="/public/top2000_logo.png" alt="Top2000 logo" height="71" style="margin: 1rem auto; display: block">
-        <h1 style="text-align: center; font-family: sans-serif">Raad het nummer</h1>
-        <h4 style="text-align: center; font-family: sans-serif">Top 2000 (lijst 2025)</h4>
-        <div class="action-items">
-            <form onsubmit="return submitForm(event)">
-                <button class="action-item" id="play" type="button">&#9199; <span id="play-text">Spelen</span></button>
-                <div class="action-item">
-                    <label for="artist-choice">Artiest:</label>
-                    <input list="artists" id="artist-choice" name="artist-choice" />
-                    <datalist id="artists">
-                    </datalist>
-                </div>
-                <div class="action-item">
-                    <label for="track-choice">Titel:</label>
-                    <input list="tracks" id="track-choice" name="track-choice" />
-                    <datalist id="tracks"></datalist>
-                </div>
-                <button type="submit" class="action-item" disabled="disabled" id="reveal">Check</button>
-            </form>
-        </div>
-        <div id="track-details" class="hidden">
-            <table style="margin: 0 auto">
-                <tr><th>Artiest</th><td>{{ .Artist_name }}</td></tr>
-                <tr><th>Titel</th><td>{{ .Track_name }}</td></tr>
-                <tr><th>Album</th><td>{{ .Album_name }} &mdash; uitgebracht {{ .Album_release_date }}</td></tr>
-            </table>
-            <div class="track-row"><a target="_blank" title="Open nummer in Spotify" href="https://open.spotify.com/track/{{ .Track_id }}"><img height=250 width=250 src="{{ .Album_image_url }}" alt="{{ .Album_name }}"></a></div>
-
-            <a href="/"><button style="margin-top: 1rem" class="action-item" id="next" type="button">Volgende nummer</button></a>
-        </div>
-        <div id="embed-iframe"></div>
-        <script src="https://open.spotify.com/embed/iframe-api/v1" async>
-        </script>
+        <header>
+            <img class="logo" src="/public/top2000_logo.png" alt="Top 2000 logo" width="1914" height="1015">
+            <h1>Raad het nummer</h1>
+            <p class="subtitle">Top 2000 (lijst 2025)</p>
+        </header>
+        <main>
+            <section class="action-items" aria-label="Spel">
+                <form id="quiz-form">
+                    <button class="action-item" id="play" type="button" aria-pressed="false">
+                        <span aria-hidden="true">&#9199;</span>
+                        <span id="play-text">Spelen</span>
+                    </button>
+                    <div class="field">
+                        <label for="artist-choice">Artiest:</label>
+                        <div class="input-row">
+                            <input type="search" list="artists" id="artist-choice" name="artist-choice"
+                                autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"
+                                autocomplete="off" />
+                            <button type="button" class="clear-btn" id="clear-artist"
+                                aria-label="Wis artiest" hidden>&times;</button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="track-choice">Titel:</label>
+                        <div class="input-row">
+                            <input type="search" list="tracks" id="track-choice" name="track-choice"
+                                autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
+                                autocomplete="off" />
+                            <button type="button" class="clear-btn" id="clear-track"
+                                aria-label="Wis titel" hidden>&times;</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="action-item" disabled="disabled" id="reveal">Check</button>
+                </form>
+                <datalist id="artists"></datalist>
+                <datalist id="tracks"></datalist>
+            </section>
+            <section id="track-details" class="hidden"
+                data-track="{{ .Track_name }}" data-artist="{{ .Artist_name }}">
+                <p id="result" role="status" aria-live="polite"></p>
+                <table>
+                    <tr><th scope="row">Artiest</th><td>{{ .Artist_name }}</td></tr>
+                    <tr><th scope="row">Titel</th><td>{{ .Track_name }}</td></tr>
+                    <tr><th scope="row">Album</th><td>{{ .Album_name }}</td></tr>
+                    <tr><th scope="row">Jaar</th><td>{{ .Album_release_date }}</td></tr>
+                </table>
+                <a class="cover-link" target="_blank" rel="noopener" title="Open nummer in Spotify"
+                    href="https://open.spotify.com/track/{{ .Track_id }}">
+                    <img class="cover" src="{{ .Album_image_url }}" alt="{{ .Album_name }}"
+                        width="250" height="250" loading="lazy" decoding="async">
+                </a>
+                <form action="/" method="get">
+                    <button class="action-item next" id="next" type="submit">Volgende nummer</button>
+                </form>
+            </section>
+        </main>
+        <div id="embed-iframe" data-track-href="{{ .Track_href }}"></div>
         <script src="/public/songs_tracks.js"></script>
         <script type="text/javascript">
-            let playedOnce = false
-            const populateArtistOptions = () => {
-                const artistsDataList = document.getElementById("artists")
-                const artistOptions = songs_tracks["artists"]
-                const artistsFragment = document.createDocumentFragment()
-                for (const artistOption of artistOptions) {
-                    const artistDatalistOption = document.createElement("option")
-                    artistDatalistOption.value = artistOption
-                    artistDatalistOption.innerText = artistOption
-                    artistsFragment.appendChild(artistDatalistOption)
-                }
-                artistsDataList.appendChild(artistsFragment)
-            }
-            const populateTrackOptions = () => {
-                const tracksDataList = document.getElementById("tracks")
-                const trackOptions = songs_tracks["track_names"]
-                const tracksFragment = document.createDocumentFragment()
-                for (const trackOption of trackOptions) {
-                    const trackDatalistOption = document.createElement("option")
-                    trackDatalistOption.value = trackOption
-                    trackDatalistOption.innerText = trackOption
-                    tracksFragment.appendChild(trackDatalistOption)
-                }
-                tracksDataList.appendChild(tracksFragment)
-            }
-            document.addEventListener("DOMContentLoaded", () => {
-                populateArtistOptions()
-                populateTrackOptions()
-            })
+            (() => {
+                "use strict"
 
-            window.onSpotifyIframeApiReady = (IFrameAPI) => {
-                const element = document.getElementById('embed-iframe')
-                const options = {
-                    width: '0%',
-                    height: '0',
-                    uri: "{{ .Track_href }}"
+                const artistInput = document.getElementById("artist-choice")
+                const trackInput = document.getElementById("track-choice")
+                const clearArtistBtn = document.getElementById("clear-artist")
+                const clearTrackBtn = document.getElementById("clear-track")
+                const playButton = document.getElementById("play")
+                const playText = document.getElementById("play-text")
+                const revealButton = document.getElementById("reveal")
+                const details = document.getElementById("track-details")
+                const result = document.getElementById("result")
+                const form = document.getElementById("quiz-form")
+
+                const answerTrack = normalizeAnswer(details.dataset.track || "")
+                const answerArtist = normalizeAnswer(details.dataset.artist || "")
+
+                let playedOnce = false
+
+                function normalizeAnswer(value) {
+                    return value
+                        .normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .toLocaleLowerCase("nl-NL")
+                        .replace(/\s+/g, " ")
+                        .trim()
                 }
-                let playing = false
-                const callback = (EmbedController) => {
-                    let togglePlay = () => {
-                        playing = !playing
-                        if (!playing) {
-                            EmbedController.pause()
-                            document.getElementById("play-text").innerText = "Spelen"
-                        } else {
-                            // Playing
-                            EmbedController.play()
-                            document.getElementById("play-text").innerText = "Pauzeren"
-                        }
-                        if (!playedOnce) {
-                            setTimeout(() => {
-                                document.getElementById("reveal").removeAttribute("disabled")
-                            }, 750)
-                        }
-                        playedOnce = true
+
+                function populateOptions(datalistId, values) {
+                    const datalist = document.getElementById(datalistId)
+                    const fragment = document.createDocumentFragment()
+                    for (const value of values) {
+                        fragment.appendChild(new Option(value, value))
                     }
-                    document.getElementById("play").addEventListener("click", () => {
-                        togglePlay()
+                    datalist.appendChild(fragment)
+                }
+
+                populateOptions("artists", songs_tracks["artists"])
+                populateOptions("tracks", songs_tracks["track_names"])
+
+                function syncClearButton(input, button) {
+                    button.hidden = input.value.length === 0
+                }
+
+                function setupClearButton(input, button) {
+                    syncClearButton(input, button)
+                    input.addEventListener("input", () => syncClearButton(input, button))
+                    button.addEventListener("click", () => {
+                        input.value = ""
+                        syncClearButton(input, button)
+                        input.focus()
                     })
                 }
-                IFrameAPI.createController(element, options, callback)
-            }
 
-            const submitForm = event => {
-                event.preventDefault()
-                reveal()
-                return false
-            }
+                setupClearButton(artistInput, clearArtistBtn)
+                setupClearButton(trackInput, clearTrackBtn)
 
-            const reveal = () => {
-                document.getElementById("track-details").classList.remove("hidden")
-                const selectedArtist = document.getElementById("artist-choice").value
-                const selectedTrack = document.getElementById("track-choice").value
-                const correct = selectedTrack == "{{ .Track_name }}" && selectedArtist == "{{ .Artist_name }}"
+                window.onSpotifyIframeApiReady = (IFrameAPI) => {
+                    const element = document.getElementById("embed-iframe")
+                    const options = {
+                        width: "0%",
+                        height: "0",
+                        uri: element.dataset.trackHref
+                    }
+                    let playing = false
 
-                document.getElementById("track-details").classList.remove("correct")
-                document.getElementById("track-details").classList.remove("incorrect")
-                document.getElementById("track-details").classList.add(correct ? "correct": "incorrect")
-            }
+                    const callback = (EmbedController) => {
+                        playButton.addEventListener("click", () => {
+                            playing = !playing
+                            if (playing) {
+                                EmbedController.play()
+                            } else {
+                                EmbedController.pause()
+                            }
+
+                            playText.textContent = playing ? "Pauzeren" : "Spelen"
+                            playButton.setAttribute("aria-pressed", String(playing))
+
+                            if (!playedOnce) {
+                                window.setTimeout(() => revealButton.removeAttribute("disabled"), 750)
+                                playedOnce = true
+                            }
+                        })
+                    }
+                    IFrameAPI.createController(element, options, callback)
+                }
+
+                form.addEventListener("submit", (event) => {
+                    event.preventDefault()
+                    if (!revealButton.disabled) {
+                        reveal()
+                    }
+                })
+
+                function reveal() {
+                    const correct =
+                        normalizeAnswer(trackInput.value) === answerTrack &&
+                        normalizeAnswer(artistInput.value) === answerArtist
+
+                    if (document.activeElement instanceof HTMLElement) {
+                        document.activeElement.blur()
+                    }
+
+                    details.classList.remove("hidden")
+                    result.textContent = correct ? "Goed geraden!" : "Helaas, dat is niet goed."
+                    result.classList.toggle("correct", correct)
+                    result.classList.toggle("incorrect", !correct)
+                    details.classList.toggle("correct", correct)
+                    details.classList.toggle("incorrect", !correct)
+
+                    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    window.setTimeout(() => {
+                        details.scrollIntoView({
+                            behavior: reduceMotion ? "auto" : "smooth",
+                            block: "start"
+                        })
+                    }, 100)
+                }
+            })()
+        </script>
+        <script src="https://open.spotify.com/embed/iframe-api/v1" async>
         </script>
     </body>
 </html>

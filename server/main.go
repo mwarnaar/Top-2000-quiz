@@ -2,10 +2,11 @@ package main
 
 import (
 	"database/sql"
+	"html/template"
 	"log"
 	"net/http"
+	"sync"
 	"sync/atomic"
-	"text/template"
 
 	_ "modernc.org/sqlite"
 )
@@ -70,13 +71,18 @@ func getDatabaseHandle() *sql.DB {
 var (
 	jobIsRunning int32
 	randomTrack  track
+	trackMu      sync.RWMutex
 )
 
 func getNewRandomTrackIfNotLoading(db *sql.DB) {
 	if atomic.CompareAndSwapInt32(&jobIsRunning, 0, 1) {
 		go func() {
-			randomTrack = getRandomTrack(db)
-			atomic.StoreInt32(&jobIsRunning, 0)
+			defer atomic.StoreInt32(&jobIsRunning, 0)
+
+			newTrack := getRandomTrack(db)
+			trackMu.Lock()
+			randomTrack = newTrack
+			trackMu.Unlock()
 		}()
 	}
 }
@@ -98,11 +104,15 @@ func main() {
 			return
 		}
 
-		err = indexTemplate.Execute(w, randomTrack)
+		trackMu.RLock()
+		currentTrack := randomTrack
+		trackMu.RUnlock()
+
+		err = indexTemplate.Execute(w, currentTrack)
 		if err != nil {
 
 			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-			log.Fatal(w)
+			log.Printf("rendering index: %v", err)
 			return
 		}
 
